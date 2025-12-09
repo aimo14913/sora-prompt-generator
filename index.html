@@ -1,0 +1,1060 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SORA 2 AI 影片提示詞生成器</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Microsoft JhengHei', 'Segoe UI', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.2);
+        }
+
+        .header p {
+            font-size: 1.1em;
+            opacity: 0.9;
+        }
+
+        .main-content {
+            padding: 30px;
+        }
+
+        .section {
+            margin-bottom: 30px;
+            padding: 25px;
+            background: #f8f9fa;
+            border-radius: 15px;
+            border-left: 5px solid #667eea;
+        }
+
+        .section-title {
+            font-size: 1.5em;
+            margin-bottom: 15px;
+            color: #333;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .gem-icon {
+            font-size: 1.3em;
+        }
+
+        .input-group {
+            margin-bottom: 15px;
+        }
+
+        .input-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #555;
+        }
+
+        input[type="text"],
+        textarea,
+        select {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 1em;
+            font-family: inherit;
+            transition: all 0.3s;
+        }
+
+        input[type="text"]:focus,
+        textarea:focus,
+        select:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .checkbox-group {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        .checkbox-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px;
+            background: white;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .checkbox-item:hover {
+            background: #e8eaf6;
+            transform: translateY(-2px);
+        }
+
+        .checkbox-item input[type="checkbox"] {
+            width: 18px;
+            height: 18px;
+            cursor: pointer;
+        }
+
+        .checkbox-item label {
+            cursor: pointer;
+            margin: 0;
+            font-weight: 500;
+        }
+
+        .result-section {
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            color: white;
+            padding: 25px;
+            border-radius: 15px;
+            margin-top: 30px;
+        }
+
+        .result-title {
+            font-size: 1.5em;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .result-box {
+            background: rgba(255, 255, 255, 0.1);
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            border-radius: 10px;
+            padding: 20px;
+            min-height: 150px;
+            font-size: 1.1em;
+            line-height: 1.8;
+            backdrop-filter: blur(10px);
+        }
+
+        .button-group {
+            display: flex;
+            gap: 15px;
+            margin-top: 20px;
+            flex-wrap: wrap;
+        }
+
+        button {
+            padding: 12px 30px;
+            font-size: 1em;
+            font-weight: 600;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-family: inherit;
+        }
+
+        .btn-generate {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            flex: 1;
+            min-width: 150px;
+        }
+
+        .btn-generate:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-copy {
+            background: #28a745;
+            color: white;
+            flex: 1;
+            min-width: 150px;
+        }
+
+        .btn-copy:hover {
+            background: #218838;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(40, 167, 69, 0.4);
+        }
+
+        .btn-random {
+            background: #ff6b6b;
+            color: white;
+            flex: 1;
+            min-width: 150px;
+        }
+
+        .btn-random:hover {
+            background: #ee5a52;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(255, 107, 107, 0.4);
+        }
+
+        .btn-clear {
+            background: #6c757d;
+            color: white;
+            flex: 1;
+            min-width: 150px;
+        }
+
+        .btn-clear:hover {
+            background: #5a6268;
+            transform: translateY(-2px);
+        }
+
+        .toast {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: #28a745;
+            color: white;
+            padding: 15px 25px;
+            border-radius: 8px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+            z-index: 1000;
+            opacity: 0;
+            transform: translateY(-20px);
+            transition: all 0.3s;
+        }
+
+        .toast.show {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .footer {
+            text-align: center;
+            padding: 20px;
+            color: #666;
+            font-size: 0.9em;
+        }
+
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 1.8em;
+            }
+
+            .checkbox-group {
+                grid-template-columns: 1fr;
+            }
+
+            .button-group {
+                flex-direction: column;
+            }
+
+            button {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🎬 SORA 2 AI 影片提示詞生成器</h1>
+            <p>收集四顆無限寶石，創造完美的 AI 影片提示詞</p>
+        </div>
+
+        <div class="main-content">
+            <!-- 主角寶石 -->
+            <div class="section">
+                <div class="section-title">
+                    <span class="gem-icon">🔴</span>
+                    <span>主角寶石 - 創造你的大明星</span>
+                </div>
+                <div class="input-group">
+                    <label>描述你的主角（誰 + 穿什麼 + 長什麼樣子）</label>
+                    <input type="text" id="character" placeholder="例如：一隻戴著墨鏡、穿著夏威夷襯衫的橘貓">
+                </div>
+                <div class="input-group">
+                    <label>或選擇預設主角</label>
+                    <select id="characterPreset">
+                        <option value="">-- 選擇預設主角 --</option>
+                        <option value="一隻戴著墨鏡、穿著夏威夷襯衫的橘貓">🐱 度假橘貓</option>
+                        <option value="一個穿著白襯衫的長髮女生">👩 優雅女生</option>
+                        <option value="一個戴著高高廚師帽的機器人廚師">🤖 機器人廚師</option>
+                        <option value="一隻戴著全罩式耳機、胖嘟嘟的橘貓">🎮 電競橘貓</option>
+                        <option value="一個穿著太空衣的太空人">👨‍🚀 太空探險家</option>
+                        <option value="一隻穿著小西裝、打著領帶的柴犬">🐕 商務柴犬</option>
+                        <option value="一個戴著尖尖巫師帽、拿著發光魔杖的老巫師">🧙‍♂️ 魔法巫師</option>
+                        <option value="一個穿著霓虹燈外套、戴著VR眼鏡的賽博龐克少女">👾 賽博龐克少女</option>
+                        <option value="一個穿著粉紅色芭蕾舞裙的小女孩">🩰 芭蕾舞女孩</option>
+                        <option value="一隻戴著船長帽、穿著條紋衫的貓船長">⛵ 貓船長</option>
+                        <option value="一個穿著皮夾克、騎著重機的酷炫騎士">🏍️ 重機騎士</option>
+                        <option value="一隻穿著忍者服、戴著面罩的忍者兔">🐰 忍者兔子</option>
+                        <option value="一個戴著草帽、拿著畫筆的藝術家">🎨 街頭藝術家</option>
+                        <option value="一個穿著未來戰甲、手持光劍的戰士">⚔️ 未來戰士</option>
+                        <option value="一隻戴著王冠、穿著華麗長袍的國王企鵝">🐧 企鵝國王</option>
+                        <option value="一個穿著運動服、綁著頭帶的健身教練">💪 健身教練</option>
+                        <option value="一隻戴著探險帽、背著大背包的冒險狗">🎒 冒險獵犬</option>
+                        <option value="一個穿著和服、手持紙傘的古典美人">👘 和服美人</option>
+                        <option value="一隻穿著超級英雄披風、戴著面具的貓咪">🦸 超級英雄貓</option>
+                        <option value="一個戴著耳機、穿著嘻哈服飾的饒舌歌手">🎤 饒舌歌手</option>
+                        <option value="一隻穿著白大褂、戴著聽診器的醫生狗">👨‍⚕️ 醫生狗狗</option>
+                        <option value="一個穿著消防員制服、戴著頭盔的勇敢消防員">🚒 英勇消防員</option>
+                        <option value="一隻戴著廚師帽、圍著圍裙的義大利廚師貓">👨‍🍳 義式廚師貓</option>
+                        <option value="一個穿著哥德式洋裝、拿著蕾絲陽傘的少女">🖤 哥德少女</option>
+                        <option value="一隻穿著西裝、戴著圓框眼鏡的教授貓頭鷹">🦉 教授貓頭鷹</option>
+                        <option value="一個穿著牛仔服、戴著牛仔帽的西部牛仔">🤠 西部牛仔</option>
+                        <option value="一隻穿著芭蕾舞鞋、戴著蝴蝶結的跳舞熊">🐻 芭蕾舞熊</option>
+                        <option value="一個穿著實驗袍、戴著護目鏡的瘋狂科學家">🔬 瘋狂科學家</option>
+                        <option value="一隻戴著聖誕帽、穿著紅色外套的聖誕狗">🎅 聖誕小狗</option>
+                        <option value="一個穿著古埃及服飾、戴著黃金面具的法老">🏺 古埃及法老</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- 動作寶石 -->
+            <div class="section">
+                <div class="section-title">
+                    <span class="gem-icon">🟢</span>
+                    <span>動作寶石 - 讓畫面動起來</span>
+                </div>
+                <div class="input-group">
+                    <label>描述動作（拒絕罰站！要做酷酷的事！）</label>
+                    <input type="text" id="action" placeholder="例如：正在全神貫注地打電動，身體激動地歪來歪去">
+                </div>
+                <div class="input-group">
+                    <label>或選擇預設動作</label>
+                    <select id="actionPreset">
+                        <option value="">-- 選擇預設動作 --</option>
+                        <option value="正在溜滑板，做出高難度的空中翻轉動作">🛹 溜滑板特技</option>
+                        <option value="正在跳舞，動作充滿節奏感和能量">💃 熱舞表演</option>
+                        <option value="正在戰鬥，周圍爆炸四起，火花四濺">💥 激烈戰鬥</option>
+                        <option value="正在慢慢地喝咖啡，熱氣冒出來">☕ 悠閒喝咖啡</option>
+                        <option value="手忙腳亂地用四隻手同時煎漢堡肉，油花噴得到處都是">🍔 忙碌煎漢堡</option>
+                        <option value="全神貫注地盯著螢幕打賽車電動，身體還激動地跟著歪來歪去">🎮 打電動遊戲</option>
+                        <option value="騎著掃把飛行，穿梭在雲層之間，披風在風中飄揚">🧹 騎掃把飛行</option>
+                        <option value="彈奏著發光的電子吉他，音符化作五彩光芒四射">🎸 彈奏電吉他</option>
+                        <option value="在空中做出華麗的後空翻跳躍動作">🤸 空中翻騰</option>
+                        <option value="揮舞著光劍，進行激烈的劍術對決">⚔️ 光劍對決</option>
+                        <option value="正在畫布上揮灑顏料，創作出繽紛的抽象畫">🎨 揮灑繪畫</option>
+                        <option value="衝浪在巨大的海浪上，保持完美的平衡">🏄 極限衝浪</option>
+                        <option value="跑酷跳躍，在建築物之間快速移動">🏃 跑酷跳躍</option>
+                        <option value="打著拳擊，出拳速度快如閃電">🥊 閃電拳擊</option>
+                        <option value="優雅地溜冰，在冰上旋轉跳躍">⛸️ 花式溜冰</option>
+                        <option value="騎著重機呼嘯而過，引擎轟鳴聲震耳欲聾">🏍️ 狂飆重機</option>
+                        <option value="吹奏著薩克斯風，沉浸在音樂的世界">🎷 吹奏爵士樂</option>
+                        <option value="練習武術，動作行雲流水充滿力量">🥋 武術修練</option>
+                        <option value="烹飪美食，鍋中火焰熊熊燃燒">🔥 火焰料理</option>
+                        <option value="攀岩向上，手腳並用征服陡峭的岩壁">🧗 攀岩挑戰</option>
+                        <option value="DJ打碟，雙手在唱盤上飛快移動">🎧 DJ打碟</option>
+                        <option value="變身時發出耀眼光芒，能量四散">✨ 變身特效</option>
+                        <option value="在雨中旋轉跳舞，水花四濺">🌧️ 雨中起舞</option>
+                        <option value="施展魔法，手中凝聚出發光的能量球">🔮 施展魔法</option>
+                        <option value="用雙截棍耍出眼花撩亂的招式">🥋 雙截棍絕技</option>
+                        <option value="吹奏著小號，演奏出震撼人心的樂曲">🎺 小號演奏</option>
+                        <option value="快速翻閱著魔法書，咒語從書中飛出">📖 翻閱魔法書</option>
+                        <option value="在鋼琴前演奏，手指在琴鍵上飛舞">🎹 鋼琴演奏</option>
+                        <option value="噴灑塗鴉，在牆上創作出驚人的街頭藝術">🎨 街頭塗鴉</option>
+                        <option value="射箭，箭矢筆直飛向靶心">🏹 精準射箭</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- 環境寶石 -->
+            <div class="section">
+                <div class="section-title">
+                    <span class="gem-icon">🔵</span>
+                    <span>環境寶石 - 設定遊戲地圖</span>
+                </div>
+                <div class="input-group">
+                    <label>描述環境（地點 + 天氣/氣氛）</label>
+                    <input type="text" id="environment" placeholder="例如：在充滿霓虹燈的未來夜市攤位裡，客人很多">
+                </div>
+                <div class="input-group">
+                    <label>或選擇預設環境</label>
+                    <select id="environmentPreset">
+                        <option value="">-- 選擇預設環境 --</option>
+                        <option value="在未來的台北101，充滿賽博龐克霓虹燈光，街道濕潤反射著五光十色">🌃 賽博龐克台北</option>
+                        <option value="在充滿岩漿的火山口旁，岩漿翻騰冒著濃煙，危險又刺激">🌋 岩漿火山口</option>
+                        <option value="在糖果做成的夢幻森林裡，棒棒糖樹木處處，色彩繽紛可愛">🍭 糖果夢幻森林</option>
+                        <option value="在下著大雪的城市街頭，路燈散發黃色溫暖光芒，雪花紛飛">❄️ 雪夜城市</option>
+                        <option value="在充滿陽光的熱帶沙灘上，棕櫚樹搖曳，海浪拍打著岸邊">🏖️ 熱帶天堂沙灘</option>
+                        <option value="在充滿霓虹燈的未來夜市攤位裡，人潮洶湧，煙霧繚繞">🏮 未來霓虹夜市</option>
+                        <option value="在漂浮的雲朵城市上，建築懸浮空中，周圍是無盡的天空和雲海">☁️ 漂浮雲之城</option>
+                        <option value="在古老的圖書館裡，書本漂浮在空中發光，塵埃在光線中飛舞">📚 魔法圖書館</option>
+                        <option value="在櫻花盛開的日本庭園中，粉色花瓣隨風飄落">🌸 櫻花日式庭園</option>
+                        <option value="在水晶洞穴深處，巨大的水晶發出五彩光芒，閃閃發亮">💎 水晶洞穴</option>
+                        <option value="在外太空中，地球在背景中旋轉，星辰閃爍無數">🌌 浩瀚外太空</option>
+                        <option value="在古羅馬競技場中，觀眾席坐滿人群，氣氛熱烈">🏛️ 古羅馬競技場</option>
+                        <option value="在紐約時代廣場，巨大的電子看板閃爍，人潮擁擠">🗽 紐約時代廣場</option>
+                        <option value="在深海底部，珊瑚礁色彩斑斕，魚群游來游去">🐠 深海珊瑚礁</option>
+                        <option value="在北極冰原上，極光在天空舞動，冰山林立">🌌 北極極光冰原</option>
+                        <option value="在蒸氣龐克工廠裡，齒輪轉動，蒸汽噴發，充滿機械感">⚙️ 蒸氣龐克工廠</option>
+                        <option value="在竹林深處，陽光透過竹葉灑下，寧靜祥和">🎋 翠綠竹林</option>
+                        <option value="在迪斯可舞廳中，鏡球旋轉，彩燈閃爍，音樂震耳">🪩 復古迪斯可舞廳</option>
+                        <option value="在巴黎鐵塔下，夕陽西下，街頭藝人表演">🗼 浪漫巴黎鐵塔</option>
+                        <option value="在活火山頂端，熔岩湖沸騰，火焰沖天">🔥 活火山頂端</option>
+                        <option value="在童話城堡中，彩色玻璃窗映射光線，華麗壯觀">🏰 童話夢幻城堡</option>
+                        <option value="在雨林瀑布旁，水花飛濺，彩虹橫跨天際">🌈 熱帶雨林瀑布</option>
+                        <option value="在未來科技實驗室，全息投影四處，高科技設備林立">🔬 未來科技實驗室</option>
+                        <option value="在沙漠綠洲中，棕櫚樹環繞清澈水池，駱駝休息">🏜️ 沙漠綠洲</option>
+                        <option value="在倫敦大笨鐘旁，霧氣瀰漫，古典建築林立">🕰️ 霧都倫敦</option>
+                        <option value="在太空站內部，失重狀態，窗外是壯麗的星河">🛸 國際太空站</option>
+                        <option value="在萬聖節南瓜田中，燈籠南瓜發光，蝙蝠飛舞">🎃 萬聖節南瓜田</option>
+                        <option value="在威尼斯運河上，貢多拉船劃過，古老建築倒映水中">🚤 威尼斯運河</option>
+                        <option value="在雲霄飛車頂端，俯瞰整個遊樂園，刺激萬分">🎢 遊樂園制高點</option>
+                        <option value="在古埃及金字塔前，黃沙漫天，獅身人面像矗立">🏺 古埃及金字塔</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- 運鏡寶石 -->
+            <div class="section">
+                <div class="section-title">
+                    <span class="gem-icon">🟣</span>
+                    <span>運鏡寶石 - 你是攝影師</span>
+                </div>
+                <div class="input-group">
+                    <label>選擇鏡頭運鏡方式</label>
+                    <select id="camera">
+                        <option value="">-- 選擇運鏡方式 --</option>
+                        <option value="鏡頭特寫，可以看到臉部細節、表情和毛細孔">🔍 極近特寫鏡頭（看毛細孔）</option>
+                        <option value="鏡頭拉得很遠，呈現整個場景的壯觀全貌">🦅 超大場面鏡頭（看全景）</option>
+                        <option value="鏡頭跟隨主角移動，充滿動態感和速度感">🏃 動態跟拍鏡頭（跟著跑）</option>
+                        <option value="鏡頭從遠處慢慢推進靠近主角">📹 推進鏡頭（由遠到近）</option>
+                        <option value="鏡頭從近處慢慢往後拉遠">📹 拉遠鏡頭（由近到遠）</option>
+                        <option value="鏡頭環繞主角360度旋轉拍攝">🔄 環繞鏡頭（360度環繞）</option>
+                        <option value="鏡頭從上往下俯視拍攝">🔻 俯視鏡頭（上帝視角）</option>
+                        <option value="鏡頭從下往上仰視拍攝">🔺 仰視鏡頭（英雄視角）</option>
+                        <option value="鏡頭快速搖晃，製造緊張刺激感">📳 手持搖晃鏡頭（真實感）</option>
+                        <option value="鏡頭定格不動，主角在畫面中移動">🎬 固定鏡頭（靜態拍攝）</option>
+                        <option value="鏡頭以第一人稱視角，像是主角的眼睛在看">👁️ 第一人稱POV（主角視角）</option>
+                        <option value="鏡頭用慢動作拍攝，展現動作細節">🎥 慢動作鏡頭（Slow Motion）</option>
+                        <option value="鏡頭快速移動，追逐主角的動作">💨 快速追蹤鏡頭（高速追逐）</option>
+                        <option value="鏡頭從側面平移拍攝">↔️ 側向平移鏡頭（橫向移動）</option>
+                        <option value="鏡頭螺旋式上升或下降">🌀 螺旋升降鏡頭（旋轉移動）</option>
+                        <option value="鏡頭像無人機空拍般飛越場景">🚁 空拍飛越鏡頭（航拍視角）</option>
+                        <option value="鏡頭快速變焦，製造衝擊感">⚡ 變焦鏡頭（Zoom效果）</option>
+                        <option value="鏡頭透過物體間隙偷窺般拍攝">👀 偷窺鏡頭（窺視效果）</option>
+                        <option value="鏡頭以子彈時間效果，時間凍結般旋轉">⏱️ 子彈時間鏡頭（Matrix效果）</option>
+                        <option value="鏡頭搖擺跟隨，像在跳舞般流暢">💫 搖擺跟拍鏡頭（流暢律動）</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- 風格選擇 -->
+            <div class="section">
+                <div class="section-title">
+                    <span class="gem-icon">✨</span>
+                    <span>風格形容詞（可多選）</span>
+                </div>
+                <div class="checkbox-group">
+                    <div class="checkbox-item">
+                        <input type="checkbox" id="style1" value="寫實風格、4K高畫質、真實攝影">
+                        <label for="style1">📷 寫實風格、4K高畫質</label>
+                    </div>
+                    <div class="checkbox-item">
+                        <input type="checkbox" id="style2" value="迪士尼動畫風格、3D渲染">
+                        <label for="style2">🏰 迪士尼動畫風格</label>
+                    </div>
+                    <div class="checkbox-item">
+                        <input type="checkbox" id="style3" value="宮崎駿動畫風格、手繪質感">
+                        <label for="style3">🎨 宮崎駿動畫風格</label>
+                    </div>
+                    <div class="checkbox-item">
+                        <input type="checkbox" id="style4" value="夢幻的光線、有很多亮晶晶的粒子、魔法般的氛圍">
+                        <label for="style4">✨ 夢幻光線粒子</label>
+                    </div>
+                    <div class="checkbox-item">
+                        <input type="checkbox" id="style5" value="復古電影顆粒感、黑白電影、懷舊氛圍">
+                        <label for="style5">📹 復古黑白電影</label>
+                    </div>
+                    <div class="checkbox-item">
+                        <input type="checkbox" id="style6" value="賽博龐克霓虹、未來感、發光的科技元素">
+                        <label for="style6">🌃 賽博龐克霓虹</label>
+                    </div>
+                    <div class="checkbox-item">
+                        <input type="checkbox" id="style7" value="溫暖的色調、舒服、愜意的氛圍、柔和的光線">
+                        <label for="style7">☀️ 溫暖愜意氛圍</label>
+                    </div>
+                    <div class="checkbox-item">
+                        <input type="checkbox" id="style8" value="電影級畫質、專業打光、好萊塢等級">
+                        <label for="style8">🎬 電影級畫質</label>
+                    </div>
+                    <div class="checkbox-item">
+                        <input type="checkbox" id="style9" value="日本動漫風格、鮮豔色彩、誇張表情">
+                        <label for="style9">🎌 日本動漫風格</label>
+                    </div>
+                    <div class="checkbox-item">
+                        <input type="checkbox" id="style10" value="油畫質感、藝術風格、梵谷畫風">
+                        <label for="style10">🖼️ 油畫藝術風格</label>
+                    </div>
+                    <div class="checkbox-item">
+                        <input type="checkbox" id="style11" value="蒸氣龐克風格、齒輪機械、復古未來">
+                        <label for="style11">⚙️ 蒸氣龐克風格</label>
+                    </div>
+                    <div class="checkbox-item">
+                        <input type="checkbox" id="style12" value="水彩畫風、柔和朦朧、夢幻感">
+                        <label for="style12">🎨 水彩畫風</label>
+                    </div>
+                    <div class="checkbox-item">
+                        <input type="checkbox" id="style13" value="像素藝術、8位元復古遊戲風格">
+                        <label for="style13">🕹️ 像素藝術風格</label>
+                    </div>
+                    <div class="checkbox-item">
+                        <input type="checkbox" id="style14" value="恐怖驚悚氛圍、陰暗詭異、緊張感">
+                        <label for="style14">👻 恐怖驚悚氛圍</label>
+                    </div>
+                    <div class="checkbox-item">
+                        <input type="checkbox" id="style15" value="極簡主義、簡約線條、現代感">
+                        <label for="style15">⬜ 極簡主義風格</label>
+                    </div>
+                    <div class="checkbox-item">
+                        <input type="checkbox" id="style16" value="浪漫唯美、粉色調、少女感">
+                        <label for="style16">💕 浪漫唯美風格</label>
+                    </div>
+                    <div class="checkbox-item">
+                        <input type="checkbox" id="style17" value="科幻未來感、太空主題、高科技">
+                        <label for="style17">🚀 科幻未來風格</label>
+                    </div>
+                    <div class="checkbox-item">
+                        <input type="checkbox" id="style18" value="中國水墨畫風、飄逸寫意、古典雅致">
+                        <label for="style18">🖌️ 中國水墨畫風</label>
+                    </div>
+                    <div class="checkbox-item">
+                        <input type="checkbox" id="style19" value="漫畫風格、網點效果、分鏡感">
+                        <label for="style19">📚 漫畫分鏡風格</label>
+                    </div>
+                    <div class="checkbox-item">
+                        <input type="checkbox" id="style20" value="霓虹燈光、派對感、活力四射">
+                        <label for="style20">💡 霓虹派對風格</label>
+                    </div>
+                    <div class="checkbox-item">
+                        <input type="checkbox" id="style21" value="黑暗哥德風、神秘莊嚴、中世紀">
+                        <label for="style21">🖤 黑暗哥德風格</label>
+                    </div>
+                    <div class="checkbox-item">
+                        <input type="checkbox" id="style22" value="波普藝術、鮮豔對比、普普風">
+                        <label for="style22">🎨 波普藝術風格</label>
+                    </div>
+                    <div class="checkbox-item">
+                        <input type="checkbox" id="style23" value="童話繪本風、可愛治癒、溫馨">
+                        <label for="style23">📖 童話繪本風格</label>
+                    </div>
+                    <div class="checkbox-item">
+                        <input type="checkbox" id="style24" value="低多邊形、3D幾何、現代數位藝術">
+                        <label for="style24">🔷 低多邊形風格</label>
+                    </div>
+                    <div class="checkbox-item">
+                        <input type="checkbox" id="style25" value="金屬質感、光澤反射、工業風">
+                        <label for="style25">⚡ 金屬工業風格</label>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 結果顯示 -->
+            <div class="result-section">
+                <div class="result-title">
+                    🎯 生成的提示詞（中文）
+                </div>
+                <div class="result-box" id="result">
+                    請填寫上方選項，然後點擊「生成提示詞」按鈕
+                </div>
+                <div class="button-group" style="margin-bottom: 20px;">
+                    <button class="btn-copy" onclick="copyPrompt('zh')">📋 複製中文提示詞</button>
+                </div>
+
+                <div class="result-title" style="margin-top: 20px;">
+                    🌐 Generated Prompt (English)
+                </div>
+                <div class="result-box" id="resultEn">
+                    Please fill in the options above and click the "Generate Prompt" button
+                </div>
+                <div class="button-group">
+                    <button class="btn-copy" onclick="copyPrompt('en')">📋 Copy English Prompt</button>
+                </div>
+
+                <div class="button-group" style="margin-top: 30px;">
+                    <button class="btn-generate" onclick="generatePrompt()">🎬 生成提示詞</button>
+                    <button class="btn-random" onclick="randomGenerate()">🎲 隨機生成</button>
+                    <button class="btn-clear" onclick="clearAll()">🗑️ 清除全部</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="footer">
+            <p>基於 SORA 2 簡單影片創作課 | Made with ❤️ by Claude Code</p>
+        </div>
+    </div>
+
+    <div class="toast" id="toast">已複製到剪貼簿！</div>
+
+    <script>
+        // 中英文翻譯對照表
+        const translations = {
+            // 主角翻譯
+            characters: {
+                "一隻戴著墨鏡、穿著夏威夷襯衫的橘貓": "An orange cat wearing sunglasses and a Hawaiian shirt",
+                "一個穿著白襯衫的長髮女生": "A long-haired woman wearing a white shirt",
+                "一個戴著高高廚師帽的機器人廚師": "A robot chef wearing a tall chef's hat",
+                "一隻戴著全罩式耳機、胖嘟嘟的橘貓": "A chubby orange cat wearing full-cover headphones",
+                "一個穿著太空衣的太空人": "An astronaut wearing a spacesuit",
+                "一隻穿著小西裝、打著領帶的柴犬": "A Shiba Inu wearing a suit and tie",
+                "一個戴著尖尖巫師帽、拿著發光魔杖的老巫師": "An old wizard wearing a pointed hat and holding a glowing wand",
+                "一個穿著霓虹燈外套、戴著VR眼鏡的賽博龐克少女": "A cyberpunk girl wearing a neon jacket and VR goggles",
+                "一個穿著粉紅色芭蕾舞裙的小女孩": "A little girl wearing a pink ballet dress",
+                "一隻戴著船長帽、穿著條紋衫的貓船長": "A cat captain wearing a captain's hat and striped shirt",
+                "一個穿著皮夾克、騎著重機的酷炫騎士": "A cool rider wearing a leather jacket on a motorcycle",
+                "一隻穿著忍者服、戴著面罩的忍者兔": "A ninja rabbit wearing ninja clothing and a mask",
+                "一個戴著草帽、拿著畫筆的藝術家": "An artist wearing a straw hat and holding a paintbrush",
+                "一個穿著未來戰甲、手持光劍的戰士": "A warrior wearing futuristic armor and holding a lightsaber",
+                "一隻戴著王冠、穿著華麗長袍的國王企鵝": "A king penguin wearing a crown and luxurious robes",
+                "一個穿著運動服、綁著頭帶的健身教練": "A fitness trainer wearing sportswear and a headband",
+                "一隻戴著探險帽、背著大背包的冒險狗": "An adventure dog wearing an explorer hat and carrying a large backpack",
+                "一個穿著和服、手持紙傘的古典美人": "A classical beauty wearing a kimono and holding a paper umbrella",
+                "一隻穿著超級英雄披風、戴著面具的貓咪": "A cat wearing a superhero cape and mask",
+                "一個戴著耳機、穿著嘻哈服飾的饒舌歌手": "A rapper wearing headphones and hip-hop clothing",
+                "一隻穿著白大褂、戴著聽診器的醫生狗": "A doctor dog wearing a white coat and stethoscope",
+                "一個穿著消防員制服、戴著頭盔的勇敢消防員": "A brave firefighter wearing a uniform and helmet",
+                "一隻戴著廚師帽、圍著圍裙的義大利廚師貓": "An Italian chef cat wearing a chef's hat and apron",
+                "一個穿著哥德式洋裝、拿著蕾絲陽傘的少女": "A girl wearing a gothic dress and holding a lace parasol",
+                "一隻穿著西裝、戴著圓框眼鏡的教授貓頭鷹": "A professor owl wearing a suit and round glasses",
+                "一個穿著牛仔服、戴著牛仔帽的西部牛仔": "A western cowboy wearing cowboy clothes and a cowboy hat",
+                "一隻穿著芭蕾舞鞋、戴著蝴蝶結的跳舞熊": "A dancing bear wearing ballet shoes and a bow",
+                "一個穿著實驗袍、戴著護目鏡的瘋狂科學家": "A mad scientist wearing a lab coat and goggles",
+                "一隻戴著聖誕帽、穿著紅色外套的聖誕狗": "A Christmas dog wearing a Santa hat and red coat",
+                "一個穿著古埃及服飾、戴著黃金面具的法老": "A pharaoh wearing ancient Egyptian clothing and a golden mask"
+            },
+            // 動作翻譯
+            actions: {
+                "正在溜滑板，做出高難度的空中翻轉動作": "skateboarding and performing difficult aerial flip tricks",
+                "正在跳舞，動作充滿節奏感和能量": "dancing with rhythmic and energetic movements",
+                "正在戰鬥，周圍爆炸四起，火花四濺": "fighting with explosions erupting around and sparks flying",
+                "正在慢慢地喝咖啡，熱氣冒出來": "slowly drinking coffee with steam rising",
+                "手忙腳亂地用四隻手同時煎漢堡肉，油花噴得到處都是": "frantically frying burger patties with four hands at once, oil splattering everywhere",
+                "全神貫注地盯著螢幕打賽車電動，身體還激動地跟著歪來歪去": "intensely focused on playing racing games on screen, body swaying excitedly",
+                "騎著掃把飛行，穿梭在雲層之間，披風在風中飄揚": "flying on a broomstick through the clouds, cape fluttering in the wind",
+                "彈奏著發光的電子吉他，音符化作五彩光芒四射": "playing a glowing electric guitar, notes transforming into colorful rays of light",
+                "在空中做出華麗的後空翻跳躍動作": "performing spectacular backflip jumps in the air",
+                "揮舞著光劍，進行激烈的劍術對決": "wielding a lightsaber in intense sword combat",
+                "正在畫布上揮灑顏料，創作出繽紛的抽象畫": "splashing paint on canvas, creating a colorful abstract painting",
+                "衝浪在巨大的海浪上，保持完美的平衡": "surfing on giant waves, maintaining perfect balance",
+                "跑酷跳躍，在建築物之間快速移動": "parkour jumping, moving quickly between buildings",
+                "打著拳擊，出拳速度快如閃電": "boxing with lightning-fast punches",
+                "優雅地溜冰，在冰上旋轉跳躍": "gracefully ice skating, spinning and jumping on ice",
+                "騎著重機呼嘯而過，引擎轟鳴聲震耳欲聾": "riding a motorcycle roaring past, engine sound deafening",
+                "吹奏著薩克斯風，沉浸在音樂的世界": "playing the saxophone, immersed in the world of music",
+                "練習武術，動作行雲流水充滿力量": "practicing martial arts with fluid and powerful movements",
+                "烹飪美食，鍋中火焰熊熊燃燒": "cooking gourmet food with flames blazing in the pan",
+                "攀岩向上，手腳並用征服陡峭的岩壁": "rock climbing upward, using hands and feet to conquer steep rock walls",
+                "DJ打碟，雙手在唱盤上飛快移動": "DJing with hands moving swiftly on turntables",
+                "變身時發出耀眼光芒，能量四散": "transforming with dazzling light, energy radiating",
+                "在雨中旋轉跳舞，水花四濺": "spinning and dancing in the rain, water splashing",
+                "施展魔法，手中凝聚出發光的能量球": "casting magic, gathering a glowing energy orb in hands",
+                "用雙截棍耍出眼花撩亂的招式": "performing dazzling moves with nunchucks",
+                "吹奏著小號，演奏出震撼人心的樂曲": "playing the trumpet, performing soul-stirring music",
+                "快速翻閱著魔法書，咒語從書中飛出": "rapidly flipping through a magic book, spells flying out",
+                "在鋼琴前演奏，手指在琴鍵上飛舞": "playing the piano, fingers dancing on the keys",
+                "噴灑塗鴉，在牆上創作出驚人的街頭藝術": "spray painting graffiti, creating amazing street art on walls",
+                "射箭，箭矢筆直飛向靶心": "shooting arrows straight towards the bullseye"
+            },
+            // 環境翻譯
+            environments: {
+                "在未來的台北101，充滿賽博龐克霓虹燈光，街道濕潤反射著五光十色": "at the futuristic Taipei 101, filled with cyberpunk neon lights, wet streets reflecting colorful lights",
+                "在充滿岩漿的火山口旁，岩漿翻騰冒著濃煙，危險又刺激": "beside a lava-filled volcano crater, lava churning and billowing smoke, dangerous and thrilling",
+                "在糖果做成的夢幻森林裡，棒棒糖樹木處處，色彩繽紛可愛": "in a dreamy candy forest with lollipop trees everywhere, colorful and cute",
+                "在下著大雪的城市街頭，路燈散發黃色溫暖光芒，雪花紛飛": "on snowy city streets with streetlights glowing warm yellow, snowflakes falling",
+                "在充滿陽光的熱帶沙灘上，棕櫚樹搖曳，海浪拍打著岸邊": "on a sunny tropical beach with swaying palm trees, waves lapping the shore",
+                "在充滿霓虹燈的未來夜市攤位裡，人潮洶湧，煙霧繚繞": "at a futuristic night market stall filled with neon lights, crowded with people, smoke swirling",
+                "在漂浮的雲朵城市上，建築懸浮空中，周圍是無盡的天空和雲海": "on a floating cloud city with buildings suspended in air, surrounded by endless sky and sea of clouds",
+                "在古老的圖書館裡，書本漂浮在空中發光，塵埃在光線中飛舞": "in an ancient library with books floating in the air glowing, dust dancing in the light",
+                "在櫻花盛開的日本庭園中，粉色花瓣隨風飄落": "in a Japanese garden with blooming cherry blossoms, pink petals falling in the wind",
+                "在水晶洞穴深處，巨大的水晶發出五彩光芒，閃閃發亮": "deep in a crystal cave with giant crystals emitting colorful light, sparkling",
+                "在外太空中，地球在背景中旋轉，星辰閃爍無數": "in outer space with Earth spinning in the background, countless stars twinkling",
+                "在古羅馬競技場中，觀眾席坐滿人群，氣氛熱烈": "in an ancient Roman Colosseum with spectator seats filled with crowds, atmosphere intense",
+                "在紐約時代廣場，巨大的電子看板閃爍，人潮擁擠": "at New York Times Square with giant electronic billboards flashing, crowded with people",
+                "在深海底部，珊瑚礁色彩斑斕，魚群游來游去": "at the deep ocean floor with colorful coral reefs, schools of fish swimming",
+                "在北極冰原上，極光在天空舞動，冰山林立": "on Arctic ice fields with aurora dancing in the sky, icebergs standing",
+                "在蒸氣龐克工廠裡，齒輪轉動，蒸汽噴發，充滿機械感": "in a steampunk factory with gears turning, steam erupting, full of mechanical feel",
+                "在竹林深處，陽光透過竹葉灑下，寧靜祥和": "deep in a bamboo forest with sunlight filtering through bamboo leaves, peaceful and serene",
+                "在迪斯可舞廳中，鏡球旋轉，彩燈閃爍，音樂震耳": "in a disco dance hall with mirror ball spinning, colored lights flashing, music pounding",
+                "在巴黎鐵塔下，夕陽西下，街頭藝人表演": "under the Eiffel Tower in Paris at sunset, street performers performing",
+                "在活火山頂端，熔岩湖沸騰，火焰沖天": "at the top of an active volcano with boiling lava lake, flames soaring",
+                "在童話城堡中，彩色玻璃窗映射光線，華麗壯觀": "in a fairy tale castle with stained glass windows reflecting light, magnificent and spectacular",
+                "在雨林瀑布旁，水花飛濺，彩虹橫跨天際": "beside a rainforest waterfall with water splashing, rainbow spanning the sky",
+                "在未來科技實驗室，全息投影四處，高科技設備林立": "in a futuristic tech lab with holographic projections everywhere, high-tech equipment abundant",
+                "在沙漠綠洲中，棕櫚樹環繞清澈水池，駱駝休息": "in a desert oasis with palm trees surrounding a clear pool, camels resting",
+                "在倫敦大笨鐘旁，霧氣瀰漫，古典建築林立": "beside Big Ben in London with fog permeating, classical buildings standing",
+                "在太空站內部，失重狀態，窗外是壯麗的星河": "inside a space station in zero gravity, magnificent galaxy outside the window",
+                "在萬聖節南瓜田中，燈籠南瓜發光，蝙蝠飛舞": "in a Halloween pumpkin field with lantern pumpkins glowing, bats flying",
+                "在威尼斯運河上，貢多拉船劃過，古老建築倒映水中": "on Venice canals with gondola boats passing by, ancient buildings reflecting in water",
+                "在雲霄飛車頂端，俯瞰整個遊樂園，刺激萬分": "at the top of a roller coaster overlooking the entire amusement park, extremely thrilling",
+                "在古埃及金字塔前，黃沙漫天，獅身人面像矗立": "in front of ancient Egyptian pyramids with yellow sand everywhere, Sphinx standing tall"
+            },
+            // 鏡頭翻譯
+            cameras: {
+                "鏡頭特寫，可以看到臉部細節、表情和毛細孔": "extreme close-up shot showing facial details, expressions, and pores",
+                "鏡頭拉得很遠，呈現整個場景的壯觀全貌": "wide shot presenting the magnificent panorama of the entire scene",
+                "鏡頭跟隨主角移動，充滿動態感和速度感": "camera following the subject's movement, full of dynamics and sense of speed",
+                "鏡頭從遠處慢慢推進靠近主角": "camera slowly pushing in from distance towards the subject",
+                "鏡頭從近處慢慢往後拉遠": "camera slowly pulling back from close range",
+                "鏡頭環繞主角360度旋轉拍攝": "camera orbiting 360 degrees around the subject",
+                "鏡頭從上往下俯視拍攝": "bird's-eye view shot from above",
+                "鏡頭從下往上仰視拍攝": "low-angle shot looking up from below",
+                "鏡頭快速搖晃，製造緊張刺激感": "camera shaking rapidly, creating tension and excitement",
+                "鏡頭定格不動，主角在畫面中移動": "static camera shot with subject moving in frame",
+                "鏡頭以第一人稱視角，像是主角的眼睛在看": "first-person POV shot as if through the subject's eyes",
+                "鏡頭用慢動作拍攝，展現動作細節": "slow-motion shot showcasing action details",
+                "鏡頭快速移動，追逐主角的動作": "camera moving rapidly, chasing the subject's actions",
+                "鏡頭從側面平移拍攝": "lateral tracking shot from the side",
+                "鏡頭螺旋式上升或下降": "spiral ascending or descending camera movement",
+                "鏡頭像無人機空拍般飛越場景": "drone-style aerial shot flying over the scene",
+                "鏡頭快速變焦，製造衝擊感": "rapid zoom shot creating impact",
+                "鏡頭透過物體間隙偷窺般拍攝": "voyeuristic shot through gaps between objects",
+                "鏡頭以子彈時間效果，時間凍結般旋轉": "bullet-time effect shot with time-frozen rotation",
+                "鏡頭搖擺跟隨，像在跳舞般流暢": "swaying follow shot, fluid like dancing"
+            },
+            // 風格翻譯
+            styles: {
+                "寫實風格、4K高畫質、真實攝影": "realistic style, 4K high quality, real photography",
+                "迪士尼動畫風格、3D渲染": "Disney animation style, 3D rendered",
+                "宮崎駿動畫風格、手繪質感": "Miyazaki Hayao animation style, hand-drawn texture",
+                "夢幻的光線、有很多亮晶晶的粒子、魔法般的氛圍": "dreamy lighting with many sparkling particles, magical atmosphere",
+                "復古電影顆粒感、黑白電影、懷舊氛圍": "vintage film grain, black and white film, nostalgic atmosphere",
+                "賽博龐克霓虹、未來感、發光的科技元素": "cyberpunk neon, futuristic feel, glowing tech elements",
+                "溫暖的色調、舒服、愜意的氛圍、柔和的光線": "warm tones, comfortable and cozy atmosphere, soft lighting",
+                "電影級畫質、專業打光、好萊塢等級": "cinematic quality, professional lighting, Hollywood-grade",
+                "日本動漫風格、鮮豔色彩、誇張表情": "Japanese anime style, vivid colors, exaggerated expressions",
+                "油畫質感、藝術風格、梵谷畫風": "oil painting texture, artistic style, Van Gogh painting style",
+                "蒸氣龐克風格、齒輪機械、復古未來": "steampunk style, gear machinery, retro-futuristic",
+                "水彩畫風、柔和朦朧、夢幻感": "watercolor style, soft and hazy, dreamy feel",
+                "像素藝術、8位元復古遊戲風格": "pixel art, 8-bit retro game style",
+                "恐怖驚悚氛圍、陰暗詭異、緊張感": "horror thriller atmosphere, dark and eerie, suspenseful",
+                "極簡主義、簡約線條、現代感": "minimalism, simple lines, modern feel",
+                "浪漫唯美、粉色調、少女感": "romantic and aesthetic, pink tones, girly feel",
+                "科幻未來感、太空主題、高科技": "sci-fi futuristic, space theme, high-tech",
+                "中國水墨畫風、飄逸寫意、古典雅致": "Chinese ink painting style, flowing and freehand, classical elegance",
+                "漫畫風格、網點效果、分鏡感": "comic book style, halftone effect, panel-like feel",
+                "霓虹燈光、派對感、活力四射": "neon lights, party vibe, vibrant energy",
+                "黑暗哥德風、神秘莊嚴、中世紀": "dark gothic style, mysterious and solemn, medieval",
+                "波普藝術、鮮豔對比、普普風": "pop art, vivid contrast, pop style",
+                "童話繪本風、可愛治癒、溫馨": "fairy tale picture book style, cute and healing, heartwarming",
+                "低多邊形、3D幾何、現代數位藝術": "low poly, 3D geometric, modern digital art",
+                "金屬質感、光澤反射、工業風": "metallic texture, glossy reflection, industrial style"
+            }
+        };
+
+        // 預設選項資料（用於隨機生成）
+        const randomOptions = {
+            characters: [
+                "一隻戴著墨鏡、穿著夏威夷襯衫的橘貓",
+                "一個穿著白襯衫的長髮女生",
+                "一個戴著高高廚師帽的機器人廚師",
+                "一隻戴著全罩式耳機、胖嘟嘟的橘貓",
+                "一個穿著太空衣的太空人",
+                "一隻穿著小西裝、打著領帶的柴犬",
+                "一個戴著尖尖巫師帽、拿著發光魔杖的老巫師",
+                "一個穿著霓虹燈外套、戴著VR眼鏡的賽博龐克少女",
+                "一個穿著粉紅色芭蕾舞裙的小女孩",
+                "一隻戴著船長帽、穿著條紋衫的貓船長",
+                "一個穿著皮夾克、騎著重機的酷炫騎士",
+                "一隻穿著忍者服、戴著面罩的忍者兔",
+                "一個戴著草帽、拿著畫筆的藝術家",
+                "一個穿著未來戰甲、手持光劍的戰士",
+                "一隻戴著王冠、穿著華麗長袍的國王企鵝",
+                "一個穿著運動服、綁著頭帶的健身教練",
+                "一隻戴著探險帽、背著大背包的冒險狗",
+                "一個穿著和服、手持紙傘的古典美人",
+                "一隻穿著超級英雄披風、戴著面具的貓咪",
+                "一個戴著耳機、穿著嘻哈服飾的饒舌歌手"
+            ],
+            actions: [
+                "正在溜滑板，做出高難度的空中翻轉動作",
+                "正在跳舞，動作充滿節奏感和能量",
+                "正在戰鬥，周圍爆炸四起，火花四濺",
+                "正在慢慢地喝咖啡，熱氣冒出來",
+                "手忙腳亂地用四隻手同時煎漢堡肉，油花噴得到處都是",
+                "全神貫注地盯著螢幕打賽車電動，身體還激動地跟著歪來歪去",
+                "騎著掃把飛行，穿梭在雲層之間，披風在風中飄揚",
+                "彈奏著發光的電子吉他，音符化作五彩光芒四射",
+                "在空中做出華麗的後空翻跳躍動作",
+                "揮舞著光劍，進行激烈的劍術對決",
+                "正在畫布上揮灑顏料，創作出繽紛的抽象畫",
+                "衝浪在巨大的海浪上，保持完美的平衡",
+                "跑酷跳躍，在建築物之間快速移動",
+                "打著拳擊，出拳速度快如閃電",
+                "優雅地溜冰，在冰上旋轉跳躍",
+                "騎著重機呼嘯而過，引擎轟鳴聲震耳欲聾",
+                "吹奏著薩克斯風，沉浸在音樂的世界",
+                "練習武術，動作行雲流水充滿力量",
+                "烹飪美食，鍋中火焰熊熊燃燒",
+                "DJ打碟，雙手在唱盤上飛快移動"
+            ],
+            environments: [
+                "在未來的台北101，充滿賽博龐克霓虹燈光，街道濕潤反射著五光十色",
+                "在充滿岩漿的火山口旁，岩漿翻騰冒著濃煙，危險又刺激",
+                "在糖果做成的夢幻森林裡，棒棒糖樹木處處，色彩繽紛可愛",
+                "在下著大雪的城市街頭，路燈散發黃色溫暖光芒，雪花紛飛",
+                "在充滿陽光的熱帶沙灘上，棕櫚樹搖曳，海浪拍打著岸邊",
+                "在充滿霓虹燈的未來夜市攤位裡，人潮洶湧，煙霧繚繞",
+                "在漂浮的雲朵城市上，建築懸浮空中，周圍是無盡的天空和雲海",
+                "在古老的圖書館裡，書本漂浮在空中發光，塵埃在光線中飛舞",
+                "在櫻花盛開的日本庭園中，粉色花瓣隨風飄落",
+                "在水晶洞穴深處，巨大的水晶發出五彩光芒，閃閃發亮",
+                "在外太空中，地球在背景中旋轉，星辰閃爍無數",
+                "在古羅馬競技場中，觀眾席坐滿人群，氣氛熱烈",
+                "在紐約時代廣場，巨大的電子看板閃爍，人潮擁擠",
+                "在深海底部，珊瑚礁色彩斑斕，魚群游來游去",
+                "在北極冰原上，極光在天空舞動，冰山林立",
+                "在蒸氣龐克工廠裡，齒輪轉動，蒸汽噴發，充滿機械感",
+                "在竹林深處，陽光透過竹葉灑下，寧靜祥和",
+                "在迪斯可舞廳中，鏡球旋轉，彩燈閃爍，音樂震耳",
+                "在巴黎鐵塔下，夕陽西下，街頭藝人表演",
+                "在童話城堡中，彩色玻璃窗映射光線，華麗壯觀"
+            ],
+            cameras: [
+                "鏡頭特寫，可以看到臉部細節、表情和毛細孔",
+                "鏡頭拉得很遠，呈現整個場景的壯觀全貌",
+                "鏡頭跟隨主角移動，充滿動態感和速度感",
+                "鏡頭從遠處慢慢推進靠近主角",
+                "鏡頭從近處慢慢往後拉遠",
+                "鏡頭環繞主角360度旋轉拍攝",
+                "鏡頭從上往下俯視拍攝",
+                "鏡頭從下往上仰視拍攝",
+                "鏡頭快速搖晃，製造緊張刺激感",
+                "鏡頭定格不動，主角在畫面中移動",
+                "鏡頭以第一人稱視角，像是主角的眼睛在看",
+                "鏡頭用慢動作拍攝，展現動作細節",
+                "鏡頭快速移動，追逐主角的動作",
+                "鏡頭從側面平移拍攝",
+                "鏡頭螺旋式上升或下降",
+                "鏡頭像無人機空拍般飛越場景",
+                "鏡頭快速變焦，製造衝擊感",
+                "鏡頭以子彈時間效果，時間凍結般旋轉",
+                "鏡頭搖擺跟隨，像在跳舞般流暢"
+            ]
+        };
+
+        // 當預設選項改變時，自動填入文字框
+        document.getElementById('characterPreset').addEventListener('change', function() {
+            if (this.value) {
+                document.getElementById('character').value = this.value;
+            }
+        });
+
+        document.getElementById('actionPreset').addEventListener('change', function() {
+            if (this.value) {
+                document.getElementById('action').value = this.value;
+            }
+        });
+
+        document.getElementById('environmentPreset').addEventListener('change', function() {
+            if (this.value) {
+                document.getElementById('environment').value = this.value;
+            }
+        });
+
+        // 翻譯函數
+        function translate(text, category) {
+            if (translations[category] && translations[category][text]) {
+                return translations[category][text];
+            }
+            // 如果找不到翻譯，返回原文
+            return text;
+        }
+
+        // 生成提示詞
+        function generatePrompt() {
+            const character = document.getElementById('character').value.trim();
+            const action = document.getElementById('action').value.trim();
+            const environment = document.getElementById('environment').value.trim();
+            const camera = document.getElementById('camera').value;
+
+            // 獲取選中的風格
+            const styles = [];
+            for (let i = 1; i <= 25; i++) {
+                const checkbox = document.getElementById(`style${i}`);
+                if (checkbox && checkbox.checked) {
+                    styles.push(checkbox.value);
+                }
+            }
+
+            // 檢查是否至少填寫了主角
+            if (!character) {
+                alert('⚠️ 請至少描述主角！');
+                return;
+            }
+
+            // === 生成中文提示詞 ===
+            let promptZh = '';
+            promptZh += character;
+            if (action) {
+                promptZh += '，' + action;
+            }
+            if (environment) {
+                promptZh += '，' + environment;
+            }
+            if (camera) {
+                promptZh += '，' + camera;
+            }
+            if (styles.length > 0) {
+                promptZh += '。風格：' + styles.join('、');
+            }
+            promptZh += '。';
+
+            // === 生成英文提示詞 ===
+            let promptEn = '';
+
+            // 翻譯主角
+            const characterEn = translate(character, 'characters');
+            promptEn += characterEn;
+
+            // 翻譯動作
+            if (action) {
+                const actionEn = translate(action, 'actions');
+                promptEn += ', ' + actionEn;
+            }
+
+            // 翻譯環境
+            if (environment) {
+                const environmentEn = translate(environment, 'environments');
+                promptEn += ', ' + environmentEn;
+            }
+
+            // 翻譯運鏡
+            if (camera) {
+                const cameraEn = translate(camera, 'cameras');
+                promptEn += ', ' + cameraEn;
+            }
+
+            // 翻譯風格
+            if (styles.length > 0) {
+                const stylesEn = styles.map(style => translate(style, 'styles'));
+                promptEn += '. Style: ' + stylesEn.join(', ');
+            }
+
+            promptEn += '.';
+
+            // 顯示結果
+            document.getElementById('result').textContent = promptZh;
+            document.getElementById('resultEn').textContent = promptEn;
+        }
+
+        // 複製提示詞
+        function copyPrompt(lang) {
+            let resultText;
+            let defaultText;
+
+            if (lang === 'en') {
+                resultText = document.getElementById('resultEn').textContent;
+                defaultText = 'Please fill in the options above and click the "Generate Prompt" button';
+            } else {
+                resultText = document.getElementById('result').textContent;
+                defaultText = '請填寫上方選項，然後點擊「生成提示詞」按鈕';
+            }
+
+            if (resultText === defaultText) {
+                alert('⚠️ 請先生成提示詞！ / Please generate a prompt first!');
+                return;
+            }
+
+            navigator.clipboard.writeText(resultText).then(function() {
+                showToast(lang === 'en' ? 'Copied to clipboard!' : '已複製到剪貼簿！');
+            }).catch(function(err) {
+                alert('複製失敗 / Copy failed: ' + err);
+            });
+        }
+
+        // 顯示提示訊息
+        function showToast(message) {
+            const toast = document.getElementById('toast');
+            toast.textContent = message || '已複製到剪貼簿！';
+            toast.classList.add('show');
+            setTimeout(() => {
+                toast.classList.remove('show');
+            }, 2000);
+        }
+
+        // 隨機生成
+        function randomGenerate() {
+            // 隨機選擇主角
+            const randomCharacter = randomOptions.characters[Math.floor(Math.random() * randomOptions.characters.length)];
+            document.getElementById('character').value = randomCharacter;
+
+            // 隨機選擇動作
+            const randomAction = randomOptions.actions[Math.floor(Math.random() * randomOptions.actions.length)];
+            document.getElementById('action').value = randomAction;
+
+            // 隨機選擇環境
+            const randomEnvironment = randomOptions.environments[Math.floor(Math.random() * randomOptions.environments.length)];
+            document.getElementById('environment').value = randomEnvironment;
+
+            // 隨機選擇運鏡
+            const cameraSelect = document.getElementById('camera');
+            const randomCameraIndex = Math.floor(Math.random() * (cameraSelect.options.length - 1)) + 1;
+            cameraSelect.selectedIndex = randomCameraIndex;
+
+            // 隨機選擇1-3個風格
+            const numStyles = Math.floor(Math.random() * 3) + 1;
+            const styleIndices = [];
+
+            // 先取消所有勾選
+            for (let i = 1; i <= 25; i++) {
+                document.getElementById(`style${i}`).checked = false;
+            }
+
+            // 隨機勾選
+            while (styleIndices.length < numStyles) {
+                const randomStyle = Math.floor(Math.random() * 25) + 1;
+                if (!styleIndices.includes(randomStyle)) {
+                    styleIndices.push(randomStyle);
+                    document.getElementById(`style${randomStyle}`).checked = true;
+                }
+            }
+
+            // 自動生成
+            generatePrompt();
+        }
+
+        // 清除全部
+        function clearAll() {
+            document.getElementById('character').value = '';
+            document.getElementById('action').value = '';
+            document.getElementById('environment').value = '';
+            document.getElementById('camera').selectedIndex = 0;
+            document.getElementById('characterPreset').selectedIndex = 0;
+            document.getElementById('actionPreset').selectedIndex = 0;
+            document.getElementById('environmentPreset').selectedIndex = 0;
+
+            // 取消所有風格勾選
+            for (let i = 1; i <= 25; i++) {
+                document.getElementById(`style${i}`).checked = false;
+            }
+
+            document.getElementById('result').textContent = '請填寫上方選項，然後點擊「生成提示詞」按鈕';
+            document.getElementById('resultEn').textContent = 'Please fill in the options above and click the "Generate Prompt" button';
+        }
+    </script>
+</body>
+</html>
